@@ -1,4 +1,4 @@
-# Finiti
+# finiti
 
 ## Deployment
 Import this repository in Netlify using main, no build command and publish directory `.`. Enable form detection and redeploy. Test the waitlist submission and confirmation redirect.
