@@ -101,3 +101,22 @@ footer { font-size: 14px; color: var(--secondary); }
 }
 @media (max-width: 360px) { .nav { gap: 8px; } .brand { font-size: 26px; } .brand img { width: 38px; } .small { padding-inline: 12px; } h1 { font-size: 60px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button { transition: none; } }
+
+/* Privacy policy */
+.policy { padding-top: 24px; overflow-wrap: anywhere; }
+.policy h1 { margin-top: 0; }
+.policy h2 { margin-bottom: 16px; }
+.policy h3 { margin-top: 24px; margin-bottom: 8px; font-size: 1.2rem; }
+.policy p,.policy li,.policy dd { color: var(--text); }
+.policy .muted { color: var(--secondary); }
+.policy section { scroll-margin-top: 24px; padding-top: 5px; border-top: 1px solid var(--border); margin-top: 26px; }
+.policy li { margin-block: 6px; }
+.policy ul,.policy ol { padding-inline-start: 24px; }
+.policy-note,.policy-toc { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 24px; margin: 24px 0; }
+.policy-note p { margin: 8px 0 0; }
+.policy-toc h2 { font: 700 1.15rem/1.4 system-ui,sans-serif; letter-spacing: 0; margin: 0 0 8px; }
+.policy-toc ul { margin: 0; }
+.policy-retention { display: grid; gap: 10px; }
+.policy-retention div { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.policy-retention dt { font-weight: 700; margin-bottom: 4px; }
+.policy-retention dd { margin: 0; color: var(--secondary); }
