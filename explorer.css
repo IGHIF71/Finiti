@@ -39,3 +39,10 @@
 .explorer-promo .button{flex-shrink:0}
 @media(max-width:760px){.explorer-grid{grid-template-columns:minmax(0,1fr)}.explorer-promo{align-items:stretch;flex-direction:column}.landing-header{flex-wrap:wrap}.landing-header nav{gap:14px;flex-wrap:wrap}.landing-header nav>a.explorer-link{display:block}.nav .explore-home{display:block}.explorer{padding-top:15px}}
 @media(max-width:380px){.age-grid{grid-template-columns:1fr}.age-bar{grid-template-columns:45px minmax(0,1fr) 75px;gap:7px}.metrics{grid-template-columns:1fr}}
+
+.differentiator .difference-heading{max-width:760px}
+.difference-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:32px}
+.difference-grid article{border-top:3px solid var(--highlight);background:var(--card);border-radius:0 0 16px 16px;padding:24px}
+.difference-grid h3{font-size:21px;line-height:1.35;margin:0 0 12px;color:var(--text)}
+.difference-grid p{margin-bottom:0;color:var(--secondary)}
+@media(max-width:760px){.difference-grid{grid-template-columns:1fr}}
