@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compatibility explorer | finiti</title>
+<meta name="description" content="Explore the adult population in your state by age, Census sex, marital status and religion with public demographic estimates.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0D24" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="finiti-logo-transparent.webp" type="image/webp">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="explorer.css">
+<script src="explorer.js" defer></script>
+</head>
+<body>
+<header class="wrap nav"><a class="brand" href="./"><img src="finiti-logo-transparent.webp" alt="" width="44">finiti.</a><nav aria-label="Main navigation"><a class="explore-home" href="./">Home</a><a class="button small" href="./#waitlist">Join the waitlist</a></nav></header>
+<main class="wrap explorer">
+<section class="explorer-intro">
+<h1>Find your kind of <em>connection.</em></h1>
+<p class="lead">Explore the demographics of your state using the kinds of preferences that make discovery on finiti more intentional.</p>
+<p class="explorer-disclaimer">This is a public-data explorer, not a list of singles, finiti members, or real people available to date. No personal information or filter selections are submitted.</p>
+</section>
+<div id="load-state" role="status">Loading demographic data…</div>
+<noscript><p>Enable JavaScript to use the explorer. You can read the original demographic sources below without it.</p></noscript>
+<section id="explorer-panel" class="explorer-grid" hidden>
+<div class="filters">
+<div class="filter-heading"><h2>Your preferences</h2><button type="button" class="text-button" id="reset">Reset</button></div>
+<label>Location<select id="area" aria-describedby="area-help"></select></label>
+<p class="filter-help" id="area-help">All 50 states, Washington, D.C., or the United States.</p>
+<label>Gender / sex in Census data<select id="sex"><option value="all">Any</option><option value="female">Female</option><option value="male">Male</option></select></label>
+<p class="filter-help">The Census table reports male/female sex categories only; it does not measure gender identity.</p>
+<div class="age-grid"><label>Minimum age group<select id="min-age"></select></label><label>Maximum age group<select id="max-age"></select></label></div>
+<label>Marital status<select id="status"><option value="unmarried">Never married, divorced or widowed</option><option value="all">Any marital status</option><option value="never">Never married</option><option value="divorced">Divorced</option><option value="widowed">Widowed</option><option value="separated">Separated</option><option value="married">Married, excluding separated</option></select></label>
+<p class="filter-help">Marital status does not indicate whether someone is in a relationship or interested in dating.</p>
+<label>Religion<select id="religion" aria-describedby="religion-help"></select></label>
+<p id="religion-help" class="filter-help">More detailed faith categories are available when you select the United States.</p>
+</div>
+<div class="results">
+<section class="result-main" aria-live="polite" aria-atomic="true">
+<p id="result-area" class="eyebrow"></p>
+<p id="result-type" class="result-label"></p>
+<p id="result-number" class="result-number"></p>
+<p id="result-summary" class="result-summary"></p>
+<div class="metrics">
+<div><p>Adults matching Census filters</p><strong id="base-number"></strong></div>
+<div><p>Adult population in area</p><strong id="total-number"></strong></div>
+<div id="religion-metric" hidden><p>Selected religious share</p><strong id="religion-share"></strong></div>
+</div>
+<p id="model-note" class="model-note" hidden></p>
+</section>
+<section class="result-breakdown"><h2>Age distribution</h2><p class="filter-help">Census-filtered adults, before applying religion.</p><div id="age-bars"></div></section>
+<a class="button" href="./#waitlist">Join the finiti waitlist ↗</a>
+</div>
+</section>
+<section class="methodology" id="methodology">
+<h2>About the data</h2>
+<p>Age, sex and marital status are cross-tabulated in the U.S. Census Bureau’s 2024 American Community Survey, 1-year estimates, table B12002. We sum only adult age groups (18+). These are survey estimates, not exact headcounts.</p>
+<p>Religion is reported separately by the 2023–24 Pew Research Center Religious Landscape Study. State shares come from a CC0-licensed aggregate table on Wikimedia Commons; additional national faith shares come from Pew’s published findings. State percentages may differ slightly from rounded headline figures.</p>
+<p>When religion is selected, the explorer multiplies the Census-filtered subgroup by the area’s overall adult religious share. This assumes equal religious composition across the selected age, sex and marital categories; it is an illustrative model, not a verified cross-tabulation or a confidence interval. Real proportions can differ substantially. No orientation, relationship availability, dating preferences or distance within a state are measured.</p>
+<ul><li><a href="https://data.census.gov/table/ACSDT1Y2024.B12002" target="_blank" rel="noopener">U.S. Census Bureau — 2024 ACS table B12002</a></li><li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/acsdt1y2024-b12002.dat" target="_blank" rel="noopener">Download original Census summary file</a></li><li><a href="https://commons.wikimedia.org/wiki/Data:United_States/Religion/2023-24_Religious_Landscape_Study_affiliation_by_state.tab" target="_blank" rel="noopener">Wikimedia Commons — state religion shares (CC0)</a></li><li><a href="https://www.pewresearch.org/religious-landscape-study/" target="_blank" rel="noopener">2023–24 U.S. Religious Landscape Study Interactive Database — Pew Research Center, Washington, D.C. (2025)</a></li><li><a href="https://www.pewresearch.org/2025/02/26/religious-landscape-study-religious-identity/" target="_blank" rel="noopener">Religious identity in the United States — Pew Research Center (Feb. 26, 2025)</a></li><li><a href="data/demographics.json" download>Download the processed aggregate dataset (JSON)</a></li></ul>
+<p class="filter-help">Pew Research Center bears no responsibility for the analyses or interpretations of the data presented here. The opinions expressed herein, including any implications for policy, are those of the author and not of Pew Research Center. Neither Pew Research Center nor the Census Bureau endorses finiti.</p>
+</section>
+</main>
+<footer class="wrap nav"><a class="brand" href="./">finiti.</a><span>© 2026 finiti</span><a href="privacy.html">Privacy Policy</a></footer>
+</body></html>
