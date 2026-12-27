@@ -17,7 +17,7 @@ const fields={
  height:[["0","Under 5′0″"],["1","5′0″ – under 5′4″"],["2","5′4″ – under 5′8″"],["3","5′8″ – under 6′0″"],["4","6′0″ – under 6′4″"],["5","6′4″ or above"]],
  cigarettes:[["never","Never (fewer than 100 lifetime cigarettes)"],["former","Former smoker"],["some","Some days"],["daily","Every day"]],
  vaping:[["never","Never used"],["notnow","Former user"],["some","Some days"],["daily","Every day"]],
- cannabis:[["none","None in past 30 days"],["some","1–29 days in past 30 days"],["daily","Every day in past 30 days"]],
+ cannabis:[["none","None in past 30 days"],["any","Any use in past 30 days"],["some","1–29 days in past 30 days"],["daily","Every day in past 30 days"]],
  drinking:[["none","No drinking in past 30 days"],["less","1–3 days/month"],["weekly","4–29 days/month or 1–6 days/week"],["daily","Daily"]],
  fitness:[["yes","Any exercise in past 30 days"],["no","No exercise in past 30 days"]],
  politics:[["liberal","Liberal"],["moderate","Moderate"],["conservative","Conservative"]]

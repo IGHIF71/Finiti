@@ -15,4 +15,6 @@ assert.equal((await send({...base,area:"47",cigarettes:"daily"}))[0],400);
 assert.equal((await send({...base,height:"2"}))[0],400);
 assert.equal((await send({...base,area:"00",height:"2",politics:"moderate"}))[0],200);
 assert.equal((await handler(new Request("https://example.test"))).status,405);
+assert.equal((await send({...base,area:"00",orientation:"bi"}))[0],200);
+assert.equal((await send({...base,area:"47",cannabis:"any"}))[0],200);
 console.log("Explorer API tests passed.");

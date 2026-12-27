@@ -23,7 +23,7 @@ const categories={
  ethnicity:["0","1","2","3","4","5","6","7"],education:["0","1","2","3","4","5","6","7","student"],parent:["1","2"],
  religion:["christian","catholic","protestant","evangelical","mainblack","otherchristian","unaffiliated","otherfaith","jewish","muslim","buddhist","hindu","atheist","agnostic"],
  cigarettes:["daily","some","former","never"],vaping:["daily","some","notnow","never"],
- drinking:["none","less","weekly","daily"],fitness:["yes","no"],cannabis:["none","some","daily"],
+ drinking:["none","less","weekly","daily"],fitness:["yes","no"],cannabis:["none","any","some","daily"],
  orientation:["gay","straight","bi","other"],genderIdentity:["transgender","transwomen","transmen","transnonbinary"],height:["0","1","2","3","4","5"],politics:["liberal","moderate","conservative"]
 };
 const modelFields=["cigarettes","vaping","drinking","fitness","cannabis","orientation","genderIdentity","height","politics"];
@@ -86,7 +86,7 @@ function calculate(q){
   if(k==="genderIdentity"&&q.sex!=="all")error("Choose Any Census sex when selecting a transgender identity estimate.");
   const value=survey[q.area]?.[k==="height"?"height_"+q.sex:k]?.[q[k]];
   if(!value)error(labels[k]+" is not available for this geography or subgroup.");
-  shares.push({name:labels[k],percent:value[0],source:k==="height"?"NHANES 2021–23"+(q.sex==="all"?"":" (selected sex)"):k==="politics"?"Gallup 2024":k==="genderIdentity"?"Williams Institute 2025":"CDC BRFSS 2024"+(q.area==="00"?" (49 states + DC, excludes Tennessee)":"")});
+  shares.push({name:labels[k],percent:value[0],source:value[3]|| (k==="height"?"NHANES 2021–23"+(q.sex==="all"?"":" (selected sex)"):k==="politics"?"Gallup 2024":k==="genderIdentity"?"Williams Institute 2025":"CDC BRFSS 2024"+(q.area==="00"?" (49 states + DC, excludes Tennessee)":""))});
  }
  const estimate=shares.reduce((v,s)=>v*s.percent/100,base);
  const peak=Math.max(...byAge,1);
