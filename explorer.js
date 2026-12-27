@@ -7,71 +7,98 @@ const areas=[["10","Delaware"],["11","District of Columbia"],["12","Florida"],["
 const ageBands=["18–24","25–34","35–44","45–54","55–64","65+"];
 function node(id){return document.getElementById(id)}
 function addOpt(select,value,label,disabled=false){const opt=document.createElement("option");opt.value=value;opt.textContent=label;opt.disabled=disabled;select.append(opt)}
-async function initialize() {
- const panel=node("explorer-panel"),statusNote=node("load-state");
- try {
-  const els={area:node("area"),sex:node("sex"),min:node("min-age"),max:node("max-age"),status:node("status"),religion:node("religion")};
-  addOpt(els.area,"00","United States");
-  areas.filter(([key])=>key!=="00").sort((a,b)=>a[1].localeCompare(b[1])).forEach(([key,name])=>addOpt(els.area,key,name));
-  ageBands.forEach((age,i)=>{addOpt(els.min,String(i),age);addOpt(els.max,String(i),age)});
-  function religionOptions(){
-   const previous=els.religion.value;
-   els.religion.replaceChildren();
-   RELIGIONS.forEach(([key,name])=>addOpt(els.religion,key,name+(NATIONAL_ONLY.has(key)&&els.area.value!=="00"?" (U.S. only)":""),NATIONAL_ONLY.has(key)&&els.area.value!=="00"));
-   els.religion.value=RELIGIONS.some(([key])=>key===previous)&&!(NATIONAL_ONLY.has(previous)&&els.area.value!=="00")?previous:"all";
-   node("religion-help").textContent=els.area.value==="00"?"Detailed national categories use published Pew estimates.":"Individual non-Christian faiths and atheist/agnostic detail are available in the U.S. view.";
-  }
-  let controller;
-  let requestId=0;
-  const notice=node("result-request-status");
-  async function render(){
-   const id=++requestId;
-   controller?.abort();
-   controller=new AbortController();
-   notice.hidden=false;notice.textContent="Calculating your estimate…";
-   node("result-main").hidden=true;node("result-breakdown").hidden=true;
-   try{
-    const response=await fetch("/.netlify/functions/explore",{
-     method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,
-     body:JSON.stringify({area:els.area.value,sex:els.sex.value,min:Number(els.min.value),max:Number(els.max.value),status:els.status.value,religion:els.religion.value})
-    });
-    if(!response.ok)throw Error("Estimate unavailable");
-    const result=await response.json();
-    if(id!==requestId)return;
-    node("result-area").textContent=result.area+" · adults 18+";
-    node("result-type").textContent=result.share===null?"Estimated adults matching demographic filters":"Illustrative estimate with religion filter";
-    node("result-number").textContent=result.estimate;
-    node("result-summary").textContent=result.share===null?"2024 ACS estimates for the selected age, sex and marital status.":"Census demographic estimate multiplied by the area’s overall religious share.";
-    node("base-number").textContent=result.base;
-    node("total-number").textContent=result.total;
-    node("religion-metric").hidden=result.share===null;
-    node("religion-share").textContent=result.share===null?"":result.share+"%";
-    const note=node("model-note");
-    note.hidden=result.share===null;
-    note.textContent=result.share===null?"":"Illustration only: religion is not jointly measured with these Census filters. This assumes the subgroup has the same religious composition as the overall area; actual counts may differ substantially. Religion survey sample: "+result.religionSample+" adults.";
-    const bars=node("age-bars");bars.replaceChildren();
-    result.bars.forEach(item=>{
-     const row=document.createElement("div");row.className="age-bar";
-     const label=document.createElement("span");label.textContent=item.age;
-     const track=document.createElement("div");track.className="age-track";
-     const fill=document.createElement("div");fill.className="age-fill";fill.style.width=item.width+"%";track.append(fill);track.setAttribute("aria-hidden","true");
-     const value=document.createElement("strong");value.textContent=item.value;
-     row.append(label,track,value);bars.append(row);
-    });
-    node("result-main").hidden=false;node("result-breakdown").hidden=false;notice.hidden=true;
-   }catch(e){
-    if(id!==requestId||e.name==="AbortError")return;
-    notice.textContent="We couldn’t calculate an estimate right now. Select Apply filters to try again.";
-   }
-  }
-  function reset(){els.area.value="00";els.sex.value="all";els.min.value="0";els.max.value=String(ageBands.length-1);els.status.value="unmarried";religionOptions();els.religion.value="all";render()}
-  els.area.addEventListener("change",religionOptions);
-  els.min.addEventListener("change",()=>{if(Number(els.min.value)>Number(els.max.value))els.max.value=els.min.value});
-  els.max.addEventListener("change",()=>{if(Number(els.max.value)<Number(els.min.value))els.min.value=els.max.value});
-  Object.values(els).forEach(el=>el.addEventListener("change",()=>{requestId++;controller?.abort();node("result-main").hidden=true;node("result-breakdown").hidden=true;notice.hidden=false;notice.textContent="Preferences updated. Apply filters to see your estimate.";}));
-  node("apply-filters").addEventListener("click",render);
-  node("reset").addEventListener("click",reset);
-  statusNote.hidden=true;panel.hidden=false;reset();
- } catch(e){statusNote.textContent="The explorer could not be loaded. Please refresh.";}
+
+const fields={
+ ethnicity:[["0","Hispanic / Latino (any race)"],["1","White / Caucasian (non-Hispanic)"],["2","Black / African American (non-Hispanic)"],["3","American Indian / Alaska Native (non-Hispanic)"],["4","Asian (non-Hispanic)"],["5","Native Hawaiian / Pacific Islander (non-Hispanic)"],["6","Other race (non-Hispanic)"],["7","Mixed / multiracial (non-Hispanic)"]],
+ education:[["0","Less than high school"],["1","High school / GED"],["2","Some college"],["3","Associate degree"],["4","Bachelor’s degree"],["5","Master’s degree"],["6","Professional degree"],["7","Doctoral / PhD"],["student","Currently studying"]],
+ parent:[["1","Own children under 18 in household"],["2","No own children under 18 in household"]],
+ genderIdentity:[["transgender","Transgender (all identities)"],["transwomen","Trans women"],["transmen","Trans men"],["transnonbinary","Nonbinary (transgender-identifying only)"]],
+ orientation:[["straight","Straight"],["gay","Gay / lesbian (combined)"],["bi","Bisexual"],["other","Other orientation (combined)"]],
+ height:[["0","Under 5′0″"],["1","5′0″ – under 5′4″"],["2","5′4″ – under 5′8″"],["3","5′8″ – under 6′0″"],["4","6′0″ – under 6′4″"],["5","6′4″ or above"]],
+ cigarettes:[["never","Never (fewer than 100 lifetime cigarettes)"],["former","Former smoker"],["some","Some days"],["daily","Every day"]],
+ vaping:[["never","Never used"],["notnow","Former user"],["some","Some days"],["daily","Every day"]],
+ cannabis:[["none","None in past 30 days"],["some","1–29 days in past 30 days"],["daily","Every day in past 30 days"]],
+ drinking:[["none","No drinking in past 30 days"],["less","1–3 days/month"],["weekly","4–29 days/month or 1–6 days/week"],["daily","Daily"]],
+ fitness:[["yes","Any exercise in past 30 days"],["no","No exercise in past 30 days"]],
+ politics:[["liberal","Liberal"],["moderate","Moderate"],["conservative","Conservative"]]
+};
+const surveyFields=["genderIdentity","orientation","height","cigarettes","vaping","cannabis","drinking","fitness","politics"];
+async function api(q,signal){
+ const r=await fetch("/.netlify/functions/explore",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(q),signal});
+ const d=await r.json();if(!r.ok)throw Error(d.error||"Estimate unavailable");return d;
+}
+function initialize(){
+ const E=id=>node(id), area=E("area"), sex=E("sex"),mode=E("mode"),min=E("min-age"),max=E("max-age"),notice=E("result-request-status");
+ const advanced=["religion",...Object.keys(fields)];
+ let request=0, availabilityRequest=0, cityRequest=0, controller,cityTimer;
+ addOpt(area,"00","United States");areas.filter(([k])=>k!=="00").sort((a,b)=>a[1].localeCompare(b[1])).forEach(([k,n])=>addOpt(area,k,n));
+ ageBands.forEach((a,i)=>{addOpt(min,String(i),a);addOpt(max,String(i),a)});
+ function fill(id,opts,allowed=null){
+  const el=E(id),prior=el.value;el.replaceChildren();addOpt(el,"all","Any / no preference");
+  opts.forEach(([k,n])=>{const unavailable=allowed!==null&&!allowed.includes(k);addOpt(el,k,n+(unavailable?" — unavailable":""),unavailable)});
+  el.value=Array.from(el.options).some(o=>o.value===prior&&!o.disabled)?prior:"all";
+  el.disabled=allowed!==null&&allowed.length===0;
+ }
+ function dirty(){
+  request++;controller?.abort();E("result-main").hidden=true;E("result-breakdown").hidden=true;notice.hidden=false;notice.textContent="Preferences updated. Apply filters to see your estimate.";
+ }
+ async function refreshAvailability(){
+  const id=++availabilityRequest,local=mode.value!=="state";
+  E("advanced-controls").hidden=local;E("local-help").hidden=!local;
+  E("city-controls").hidden=mode.value!=="city";E("zip-controls").hidden=mode.value!=="zip";E("area-label").hidden=mode.value==="zip";E("area-help").hidden=mode.value==="zip";
+  area.options[0].disabled=mode.value==="city";if(mode.value==="city"&&area.value==="00")area.value="13";
+  if(local){for(const k of advanced)E(k).value="all";return}
+  fill("religion",RELIGIONS.filter(([k])=>k!=="all"),RELIGIONS.filter(([k])=>k!=="all"&&(area.value==="00"||!NATIONAL_ONLY.has(k))).map(([k])=>k));
+  fill("parent",fields.parent,sex.value==="female"?["1","2"]:[]);
+  E("availability").textContent="Checking survey coverage…";E("apply-filters").disabled=true;
+  try{
+   const d=await api({action:"options",area:area.value,sex:sex.value});if(id!==availabilityRequest)return;
+   for(const k of surveyFields)fill(k,fields[k],d.options[k]||[]);
+   E("availability").textContent="Unavailable options are disabled. Height and political ideology are national-only; select United States to explore them. Gender identity requires Any Census sex.";
+  }catch(e){if(id!==availabilityRequest)return;for(const k of surveyFields)fill(k,fields[k],[]);E("availability").textContent="Survey coverage could not be loaded. Try changing the state or refreshing."}
+  finally{if(id===availabilityRequest)E("apply-filters").disabled=false}
+ }
+ function resetCities(){cityRequest++;E("city-query").value="";E("city-place").replaceChildren();addOpt(E("city-place"),"","Search above");E("city-help").textContent="Enter at least two letters."}
+ async function searchCities(){
+  const token=++cityRequest,query=E("city-query").value.trim();E("city-place").replaceChildren();addOpt(E("city-place"),"","Choose a city");
+  if(query.length<2){E("city-help").textContent="Enter at least two letters.";return}
+  E("city-help").textContent="Searching…";
+  try{const d=await api({action:"cities",area:area.value,query});if(token!==cityRequest)return;d.places.forEach(p=>addOpt(E("city-place"),p.id,p.name));E("city-help").textContent=d.places.length?"Select a city from the results.":"No Census places found. Try a different name."}
+  catch(e){if(token===cityRequest)E("city-help").textContent="City search unavailable. Please retry."}
+ }
+ async function render(){
+  const id=++request;controller?.abort();controller=new AbortController();
+  notice.hidden=false;notice.textContent="Calculating your estimate…";E("result-main").hidden=true;E("result-breakdown").hidden=true;
+  const q={area:area.value,mode:mode.value,place:mode.value==="zip"?E("zip").value.trim():E("city-place").value,sex:sex.value,min:Number(min.value),max:Number(max.value),status:E("status").value};
+  for(const k of advanced)q[k]=mode.value==="state"?E(k).value||"all":"all";
+  try{
+   const r=await api(q,controller.signal);if(id!==request)return;
+   E("result-area").textContent=r.area+" · adults 18+";
+   E("result-type").textContent=r.shares.length?"Illustrative demographic estimate":"Estimated adults matching demographic filters";
+   E("result-number").textContent=r.estimate;E("result-summary").textContent=r.source+(r.shares.length?" + separately measured survey shares.":".");
+   E("base-number").textContent=r.base;E("total-number").textContent=r.total;E("religion-metric").hidden=true;
+   const note=E("model-note");note.hidden=!r.shares.length;
+   note.textContent=r.shares.length?"Illustrative only: the selected survey shares are multiplied into the Census count, assuming independence and equal subgroup prevalence. Actual counts can differ substantially. Shares used: "+r.shares.map(s=>s.name+" "+s.percent+"% ("+s.source+")").join("; ")+".":"";
+   const bars=E("age-bars");bars.replaceChildren();r.bars.forEach(b=>{
+    const row=document.createElement("div");row.className="age-bar";const label=document.createElement("span");label.textContent=b.age;const track=document.createElement("div");track.className="age-track";track.setAttribute("aria-hidden","true");const fill=document.createElement("div");fill.className="age-fill";fill.style.width=b.width+"%";track.append(fill);const value=document.createElement("strong");value.textContent=b.value;row.append(label,track,value);bars.append(row)
+   });
+   E("result-main").hidden=false;E("result-breakdown").hidden=false;notice.hidden=true;
+  }catch(e){if(id===request&&e.name!=="AbortError")notice.textContent=e.message||"Could not calculate estimate. Try again."}
+ }
+ async function reset(){
+  mode.value="state";area.options[0].disabled=false;area.value="00";sex.value="all";min.value="0";max.value="5";E("status").value="unmarried";E("zip").value="";resetCities();
+  for(const k of advanced)E(k).value="all";await refreshAvailability();render()
+ }
+ for(const [k,v] of Object.entries(fields))fill(k,v);
+ mode.addEventListener("change",()=>{dirty();resetCities();E("apply-filters").disabled=false;refreshAvailability()});
+ area.addEventListener("change",()=>{dirty();resetCities();refreshAvailability()});
+ sex.addEventListener("change",()=>{dirty();refreshAvailability()});
+ min.addEventListener("change",()=>{if(+min.value>+max.value)max.value=min.value;dirty()});
+ max.addEventListener("change",()=>{if(+max.value<+min.value)min.value=max.value;dirty()});
+ E("city-query").addEventListener("input",()=>{dirty();cityRequest++;clearTimeout(cityTimer);E("city-place").replaceChildren();addOpt(E("city-place"),"","Searching…");cityTimer=setTimeout(searchCities,250)});
+ E("zip").addEventListener("input",dirty);E("city-place").addEventListener("change",dirty);
+ for(const k of ["status",...advanced])E(k).addEventListener("change",dirty);
+ E("apply-filters").addEventListener("click",render);E("reset").addEventListener("click",reset);
+ E("load-state").hidden=true;E("explorer-panel").hidden=false;reset();
 }
 document.addEventListener("DOMContentLoaded",initialize);

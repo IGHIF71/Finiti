@@ -8,6 +8,7 @@ NODE_VERSION = "22"
 [functions]
 directory = "netlify/functions"
 node_bundler = "esbuild"
+included_files = ["data/pums_shards/**", "data/local_shards/**"]
 
 [[headers]]
 for = "/*"

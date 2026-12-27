@@ -68,3 +68,5 @@
 .catalog-home .button{flex-shrink:0}
 .catalog-cta{margin:24px 0 0}
 @media(max-width:760px){.catalog-intro-grid{grid-template-columns:1fr}.catalog-home{flex-direction:column;align-items:stretch}.nav nav{flex-wrap:wrap}.catalog-group summary{font-size:16px}.catalog-group{padding:0 14px}}
+
+#advanced-controls,#city-controls,#zip-controls{display:grid;gap:14px}#advanced-controls h3{font-size:18px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--border)}.filters select:disabled,.filters button:disabled{opacity:.65;cursor:not-allowed}.filters input{width:100%;min-width:0}.results{position:sticky;top:20px}@media(max-width:760px){.results{position:static}.filters{min-width:0}}
